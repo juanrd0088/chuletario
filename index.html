@@ -316,17 +316,59 @@ body {
 .refs { display: flex; flex-wrap: wrap; gap: 0.3rem 0.45rem; margin: 0.35rem 0 0.15rem; padding: 0; list-style: none; }
 .refs li { font-size: 1.1rem; font-weight: 500; padding: 0.05rem 0.55rem; border-radius: 0.4rem; background: var(--chip); font-variant-numeric: lining-nums; white-space: nowrap; }
 
-.closing { margin-top: 2rem; padding-top: 1.25rem; border-top: 3px double var(--gilt); }
-.closing p { margin: 0 0 0.75rem; font-size: 1rem; color: var(--ink-soft); }
-.closing a { color: var(--rubric); }
-.amen { text-align: center; font-family: var(--font-display); font-style: italic; color: var(--gilt); margin-top: 1.5rem !important; }
+.closing { margin-top: 2rem; padding-top: 0.9rem; border-top: 3px double var(--gilt); }
+
+/* Pie: fila de cuatro herramientas (PDF, tema, información, app), con la misma forma que las de arriba */
+.foot-tools { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 19rem; margin: 0 auto; }
+.foot-tools .printbtn { width: auto; min-width: 3.3rem; justify-self: center; padding: 0.35rem 0.3rem 0.3rem; font-size: 0.76rem; gap: 0.15rem; }
+.foot-tools .printbtn svg { width: 1.4rem; height: 1.4rem; }
+.foot-tools .themebtn svg { width: 1.3rem; height: 1.3rem; margin-block: 0.05rem; }
+
+/* Ventanas (información de la página y usar como app) */
+.modal {
+  position: fixed; inset: 0; z-index: 60; display: grid; place-items: center;
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px));
+  background: rgba(18, 12, 6, 0.55);
+  animation: m-fade 0.18s ease-out;
+}
+.modal[hidden] { display: none; }
+.m-card {
+  position: relative; width: 100%; max-width: 30rem; max-height: 100%; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--slip); color: var(--ink); border: 1px solid var(--rule); border-radius: 0.8rem;
+  padding: 1.1rem 1.25rem 1.3rem; box-shadow: 0 2px 6px rgba(20, 12, 4, 0.18), 0 18px 48px rgba(20, 12, 4, 0.32);
+  animation: m-rise 0.2s ease-out;
+}
+.m-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.8rem; padding-bottom: 0.75rem; border-bottom: 3px double var(--gilt); }
+.m-title { font-family: var(--font-display); font-weight: 400; font-size: 1.6rem; line-height: 1.12; margin: 0.15rem 0 0; text-wrap: balance; }
+.m-title:focus { outline: none; }
+.m-close { flex: 0 0 auto; font: inherit; font-size: 1.6rem; line-height: 1; width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 1px solid var(--rule); background: transparent; color: var(--ink); cursor: pointer; }
+.m-close:focus-visible, .foot-tools .printbtn:focus-visible { outline: 2px solid var(--rubric); outline-offset: 2px; }
+.m-body { padding-top: 0.9rem; }
+.m-body p { margin: 0 0 0.75rem; font-size: 1.02rem; line-height: 1.5; color: var(--ink); }
+.m-body p:last-child { margin-bottom: 0; }
+.m-body a { color: var(--rubric); }
+.m-body .label { margin: 1.25rem 0 0.45rem; color: var(--rubric); font-size: 1rem; }
+.m-body .label small { font-family: var(--font-body); font-style: italic; letter-spacing: 0; font-variant-caps: normal; color: var(--ink-soft); font-size: 0.95rem; margin-left: 0.35rem; }
+.m-lead { font-style: italic; color: var(--ink-soft) !important; }
+.m-done { padding: 0.55rem 0.8rem; border-left: 2px solid var(--rubric); background: var(--chip); border-radius: 0 0.4rem 0.4rem 0; }
+.m-steps { list-style: none; margin: 0; padding: 0; counter-reset: ms; display: grid; gap: 0.45rem; }
+.m-steps li { counter-increment: ms; display: grid; grid-template-columns: 1.3rem 1fr; gap: 0.55rem; font-size: 1.02rem; line-height: 1.45; }
+.m-steps li::before { content: counter(ms); font-family: var(--font-display); color: var(--rubric); text-align: right; font-size: 1.05rem; line-height: 1.4; font-variant-numeric: lining-nums; }
+.m-steps b { font-weight: 500; }
+.m-ico { display: inline-block; width: 1.05em; height: 1.05em; vertical-align: -0.16em; color: var(--rubric); }
+.m-key { display: inline-block; min-width: 1.4em; padding: 0 0.25em; border: 1px solid var(--rule); border-radius: 0.3em; background: var(--chip); font-family: system-ui, sans-serif; font-size: 0.8em; line-height: 1.45; text-align: center; color: var(--ink); vertical-align: 0.06em; }
+.m-tips { margin: 1.1rem 0 0; padding: 0.75rem 0 0; border-top: 1px solid var(--rule); list-style: none; display: grid; gap: 0.4rem; }
+.m-tips li { font-size: 0.97rem; line-height: 1.45; color: var(--ink-soft); padding-left: 0.95rem; position: relative; }
+.m-tips li::before { content: "❧"; position: absolute; left: 0; color: var(--gilt); font-size: 0.8em; top: 0.12em; }
+@keyframes m-fade { from { opacity: 0; } }
+@keyframes m-rise { from { opacity: 0; transform: translateY(10px) scale(0.985); } }
+@media (prefers-reduced-motion: reduce) { .modal, .m-card { animation: none; } }
 
 
-/* Herramientas: imprimir y tema */
+/* Botones de herramientas (en el pie): imprimir y tema */
 .themebtn .sun { display: none; }
 .themebtn.is-dark .sun { display: inline; }
 .themebtn.is-dark .moon { display: none; }
-.tools { position: absolute; top: 0.95rem; left: max(14px, env(safe-area-inset-left, 0px)); display: grid; gap: 0.2rem; }
 .printbtn {
   display: grid; justify-items: center; gap: 0.05rem; width: 2.9rem; padding: 0.2rem 0;
   background: none; border: 0; color: var(--ink-soft); cursor: pointer; font-family: var(--font-sc); font-size: 0.72rem; letter-spacing: 0.08em;
@@ -445,10 +487,6 @@ body {
 <body>
 <div class="page">
   <div class="ribbon" id="ribbon" aria-hidden="true"></div>
-  <div class="tools">
-  <button class="printbtn" id="printbtn" type="button" aria-label="Imprimir en PDF" title="Imprimir en PDF"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M6.5 9V3.5h11V9"/><path d="M6.5 17.5H4.2A1.2 1.2 0 0 1 3 16.3v-6.1A1.2 1.2 0 0 1 4.2 9h15.6A1.2 1.2 0 0 1 21 10.2v6.1a1.2 1.2 0 0 1-1.2 1.2h-2.3"/><path d="M6.5 14h11v6.5h-11z"/><circle cx="17.6" cy="11.6" r="0.6" fill="currentColor" stroke="none"/></svg><span>PDF</span></button>
-  <button class="printbtn themebtn" id="themebtn" type="button" aria-label="Cambiar a modo oscuro" title="Cambiar a modo oscuro"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path class="moon" d="M19.5 14.6A8 8 0 1 1 9.4 4.5a6.3 6.3 0 0 0 10.1 10.1z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.2M12 19v2.2M2.8 12h2.2M19 12h2.2M5.5 5.5l1.6 1.6M16.9 16.9l1.6 1.6M5.5 18.5l1.6-1.6M16.9 7.1l1.6-1.6"/></g></svg><span id="themelbl">Oscuro</span></button>
-  </div>
   <header class="masthead">
     <div class="tabs" role="tablist" aria-label="Sección">
       <button class="tab" id="tab-lecturas" role="tab" type="button" aria-controls="panel" data-tab="lecturas">Lecturas</button>
@@ -463,7 +501,63 @@ body {
 
   <main class="today" id="panel" role="tabpanel" aria-live="polite"></main>
 
-  <footer class="closing" id="closing"></footer>
+  <footer class="closing" id="closing">
+    <div class="foot-tools" role="group" aria-label="Herramientas">
+      <button class="printbtn" id="printbtn" type="button" aria-label="Imprimir en PDF" title="Imprimir en PDF"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M6.5 9V3.5h11V9"/><path d="M6.5 17.5H4.2A1.2 1.2 0 0 1 3 16.3v-6.1A1.2 1.2 0 0 1 4.2 9h15.6A1.2 1.2 0 0 1 21 10.2v6.1a1.2 1.2 0 0 1-1.2 1.2h-2.3"/><path d="M6.5 14h11v6.5h-11z"/><circle cx="17.6" cy="11.6" r="0.6" fill="currentColor" stroke="none"/></svg><span>PDF</span></button>
+      <button class="printbtn themebtn" id="themebtn" type="button" aria-label="Cambiar a modo oscuro" title="Cambiar a modo oscuro"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path class="moon" d="M19.5 14.6A8 8 0 1 1 9.4 4.5a6.3 6.3 0 0 0 10.1 10.1z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.2M12 19v2.2M2.8 12h2.2M19 12h2.2M5.5 5.5l1.6 1.6M16.9 16.9l1.6 1.6M5.5 18.5l1.6-1.6M16.9 7.1l1.6-1.6"/></g></svg><span class="themelbl">Oscuro</span></button>
+      <button class="printbtn" id="infobtn" type="button" aria-haspopup="dialog" aria-controls="m-info" aria-label="Información de la página actual" title="Información de la página actual"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="8.75"/><path d="M12 10.6v6.2M10.6 16.8h2.8"/><circle cx="12" cy="7.6" r="0.95" fill="currentColor" stroke="none"/></svg><span>Info</span></button>
+      <button class="printbtn" id="appbtn" type="button" aria-haspopup="dialog" aria-controls="m-app" aria-label="Usar como app en el móvil" title="Usar como app en el móvil"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.75" width="11" height="18.5" rx="2.2"/><path d="M10.6 5.4h2.8"/><path d="M12 9.4v5.2M9.4 12h5.2"/><path d="M11 18.4h2"/></svg><span>App</span></button>
+    </div>
+  </footer>
+</div>
+
+<div class="modal" id="m-info" role="dialog" aria-modal="true" aria-labelledby="m-info-title" hidden>
+  <div class="m-card">
+    <div class="m-head">
+      <h2 class="m-title" id="m-info-title" tabindex="-1"><span class="ini">I</span>nformación de la página actual</h2>
+      <button class="m-close" type="button" data-close aria-label="Cerrar">×</button>
+    </div>
+    <div class="m-body" id="m-info-body"></div>
+  </div>
+</div>
+
+<div class="modal" id="m-app" role="dialog" aria-modal="true" aria-labelledby="m-app-title" hidden>
+  <div class="m-card">
+    <div class="m-head">
+      <h2 class="m-title" id="m-app-title" tabindex="-1"><span class="ini">U</span>sar como app</h2>
+      <button class="m-close" type="button" data-close aria-label="Cerrar">×</button>
+    </div>
+    <div class="m-body">
+      <p class="m-done" id="m-app-done" hidden>Ya la estás usando como app: la has abierto desde la pantalla de inicio.</p>
+      <p class="m-lead">Puedes poner esta página en la pantalla de inicio del móvil, con un icono, y abrirla con un toque como una app más. No hay que descargar nada de ninguna tienda.</p>
+      <div id="m-app-os">
+        <section data-os="ios">
+          <p class="label">iPhone o iPad <small>con Safari</small></p>
+          <ol class="m-steps">
+            <li><span>Abre esta página en <b>Safari</b>.</span></li>
+            <li><span>Toca el botón <b>Compartir</b> <svg class="m-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14.5V3.5M8.3 7.2 12 3.5l3.7 3.7"/><path d="M8.5 10.5H6.8A1.8 1.8 0 0 0 5 12.3v7.4a1.8 1.8 0 0 0 1.8 1.8h10.4a1.8 1.8 0 0 0 1.8-1.8v-7.4a1.8 1.8 0 0 0-1.8-1.8h-1.7"/></svg>. Si no lo ves, toca antes <span class="m-key" aria-label="el botón de los tres puntos">•••</span>, junto a la barra de la dirección.</span></li>
+            <li><span>Baja por la lista y elige <b>«Añadir a pantalla de inicio»</b>. Si no aparece, toca «Ver más».</span></li>
+            <li><span>Deja activado «Abrir como app web», si sale, y toca <b>«Añadir»</b>.</span></li>
+          </ol>
+        </section>
+        <section data-os="android">
+          <p class="label">Android <small>con Chrome</small></p>
+          <ol class="m-steps">
+            <li><span>Abre esta página en <b>Chrome</b>.</span></li>
+            <li><span>Toca el menú <span class="m-key" aria-label="de los tres puntos">⋮</span>, arriba a la derecha.</span></li>
+            <li><span>Elige <b>«Añadir a pantalla de inicio»</b> (en algunos móviles dice «Instalar aplicación»).</span></li>
+            <li><span>Si te pregunta, elige <b>«Instalar»</b> y confirma con <b>«Añadir»</b>.</span></li>
+          </ol>
+        </section>
+      </div>
+      <ul class="m-tips">
+        <li>Hazlo desde el navegador del móvil. Si has abierto el enlace dentro de otra app (WhatsApp, el correo…), ábrelo antes en Safari o en Chrome.</li>
+        <li>En otros navegadores, busca en su menú «Añadir a pantalla de inicio» o «Instalar». En Samsung Internet: menú <span class="m-key" aria-label="de las tres rayas">≡</span>, «Añadir página a» y «Pantalla de inicio».</li>
+        <li>Desde el icono se abre siempre en el día de hoy.</li>
+        <li>Si ya la tenías añadida y no se ve el icono nuevo o no se abre a pantalla completa, borra el acceso directo y vuelve a añadirlo.</li>
+      </ul>
+    </div>
+  </div>
 </div>
 
 <div class="printer" id="printer" role="dialog" aria-modal="true" aria-labelledby="pr-title" hidden>
@@ -2146,17 +2240,22 @@ window.COMMONS={"basil_the_great_and_gregory_nazianzen_bishops":["Bishops","Doct
   // ---- Tema claro / oscuro (se recuerda en este navegador) ----
   var rootEl = document.documentElement, mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   function effTheme() { var t = rootEl.getAttribute('data-theme'); if (t === 'dark' || t === 'light') return t; return mq && mq.matches ? 'dark' : 'light'; }
+  var themeBtns = document.querySelectorAll('.themebtn');
   function paintTheme() {
-    var dark = effTheme() === 'dark', b = document.getElementById('themebtn');
-    b.classList.toggle('is-dark', dark);
+    var dark = effTheme() === 'dark';
     var lbl = dark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
-    b.setAttribute('aria-label', lbl); b.title = lbl;
-    document.getElementById('themelbl').textContent = dark ? 'Claro' : 'Oscuro';
+    Array.prototype.forEach.call(themeBtns, function (b) {
+      b.classList.toggle('is-dark', dark);
+      b.setAttribute('aria-label', lbl); b.title = lbl;
+      b.querySelector('.themelbl').textContent = dark ? 'Claro' : 'Oscuro';
+    });
     Array.prototype.forEach.call(document.querySelectorAll('meta[name="theme-color"]'), function (m) { m.setAttribute('content', dark ? '#1c1712' : '#f5eedd'); });
   }
-  document.getElementById('themebtn').addEventListener('click', function () {
-    var next = effTheme() === 'dark' ? 'light' : 'dark';
-    rootEl.setAttribute('data-theme', next); store('misal.theme', next); paintTheme();
+  Array.prototype.forEach.call(themeBtns, function (b) {
+    b.addEventListener('click', function () {
+      var next = effTheme() === 'dark' ? 'light' : 'dark';
+      rootEl.setAttribute('data-theme', next); store('misal.theme', next); paintTheme();
+    });
   });
   if (mq && mq.addEventListener) mq.addEventListener('change', paintTheme);
   if (window.MutationObserver) new MutationObserver(paintTheme).observe(rootEl, { attributes: true, attributeFilter: ['data-theme'] });
@@ -2332,9 +2431,14 @@ window.COMMONS={"basil_the_great_and_gregory_nazianzen_bishops":["Bishops","Doct
     return l;
   }
 
-  function closingLecturas(a) {
-    var f = document.getElementById('closing');
+  // El texto informativo va en la ventana «Información de la página actual»
+  function infoBody() {
+    var f = document.getElementById('m-info-body');
     f.textContent = '';
+    return f;
+  }
+  function closingLecturas(a) {
+    var f = infoBody();
     var dd = String(a[2]).padStart(2, '0') + '-' + String(a[1]).padStart(2, '0') + '-' + a[0];
     var p1 = el('p');
     p1.appendChild(document.createTextNode('Para rezar con el texto del leccionario completo: '));
@@ -2343,7 +2447,6 @@ window.COMMONS={"basil_the_great_and_gregory_nazianzen_bishops":["Bishops","Doct
     p1.appendChild(l); p1.appendChild(document.createTextNode('.'));
     f.appendChild(p1);
     f.appendChild(el('p', '', 'Las citas siguen la ordenación de las lecturas de la Misa y el calendario litúrgico de España. Cada cita abre su capítulo en la Sagrada Biblia de la Conferencia Episcopal Española. Los salmos llevan la numeración del leccionario; ℟ indica el versículo del que se toma la respuesta.'));
-    f.appendChild(el('p', 'amen', 'Palabra de Dios'));
   }
 
   // ---- Liturgia de las Horas ----
@@ -2441,14 +2544,67 @@ window.COMMONS={"basil_the_great_and_gregory_nazianzen_bishops":["Bishops","Doct
   }
 
   function closingHoras(hourId) {
-    var f = document.getElementById('closing');
-    f.textContent = '';
+    var f = infoBody();
     f.appendChild(el('p', '', 'Instrucciones para rezar con el libro de la Liturgia de las Horas, en cuatro volúmenes o en un diurnal con Laudes, Vísperas y Completas. Siguen la Ordenación general de la Liturgia de las Horas y el calendario litúrgico de España. Los salmos llevan la numeración de tu libro.'));
     if (hourId === 'oficio') f.appendChild(el('p', '', 'El Oficio de lectura solo está en los cuatro tomos: el diurnal no lo trae. Se puede rezar a cualquier hora del día, e incluso la noche anterior, después de las Vísperas; en ese caso, elige aquí el día siguiente. Los domingos, solemnidades y fiestas se puede prolongar como vigilia, añadiendo antes del Te Deum unos cánticos y el evangelio.'));
     f.appendChild(el('p', '', 'Los cuatro tomos: el I, Adviento y Navidad; el II, Cuaresma, Triduo pascual y Pascua; el III, Tiempo Ordinario, semanas I a XVII; y el IV, semanas XVIII a XXXIV. Cada tomo trae su propio Salterio, Completas y los santos de esas fechas. Si rezas con un diurnal de un solo volumen, no hace falta cambiar de libro.'));
     f.appendChild(el('p', '', 'Dentro de cada tomo, el Propio del tiempo va al principio; el Ordinario, el Salterio y las Completas, en el centro; y el Propio de los santos, los Comunes y el Oficio de difuntos, al final.'));
-    f.appendChild(el('p', 'amen', 'Dios mío, ven en mi auxilio'));
   }
+
+  // ---- Ventanas: información de la página actual y usar como app ----
+  var M = { open: null, opener: null };
+  function focusables(box) {
+    return Array.prototype.filter.call(box.querySelectorAll('button, a[href], input, select, [tabindex]:not([tabindex="-1"])'), function (x) { return !x.disabled && x.offsetParent !== null; });
+  }
+  function openModal(id, opener) {
+    if (M.open) closeModal(true);
+    var m = document.getElementById(id);
+    M.open = m; M.opener = opener || null;
+    m.hidden = false; document.body.style.overflow = 'hidden';
+    var card = m.querySelector('.m-card'); card.scrollTop = 0;
+    m.querySelector('.m-title').focus();
+  }
+  function closeModal(keepScroll) {
+    if (!M.open) return;
+    M.open.hidden = true; M.open = null;
+    if (!keepScroll) document.body.style.overflow = '';
+    if (M.opener && !keepScroll) { try { M.opener.focus(); } catch (e) {} }
+    M.opener = null;
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.modal'), function (m) {
+    m.addEventListener('click', function (e) { if (e.target === m || e.target.closest('[data-close]')) closeModal(); });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (!M.open) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeModal(); return; }
+    if (e.key === 'Tab') {
+      var f = focusables(M.open); if (!f.length) return;
+      var first = f[0], last = f[f.length - 1], act = document.activeElement;
+      if (e.shiftKey && (act === first || !M.open.contains(act) || act === M.open.querySelector('.m-title'))) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && act === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+  var infoBtn = document.getElementById('infobtn'), appBtn = document.getElementById('appbtn');
+  infoBtn.addEventListener('click', function () { openModal('m-info', infoBtn); });
+  appBtn.addEventListener('click', function () {
+    // Primero las instrucciones del móvil que se está usando; aviso si ya se abrió desde la pantalla de inicio
+    var ua = navigator.userAgent || '';
+    var ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var android = /Android/i.test(ua);
+    var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    var box = document.getElementById('m-app-os');
+    var mine = ios ? 'ios' : android ? 'android' : null;
+    Array.prototype.forEach.call(box.querySelectorAll('section'), function (s) {
+      var tag = s.querySelector('.label .mine');
+      if (tag) tag.remove();
+      if (s.dataset.os === mine) {
+        box.insertBefore(s, box.firstChild);
+        var t = el('small', 'mine', '· tu móvil'); s.querySelector('.label').appendChild(t);
+      }
+    });
+    document.getElementById('m-app-done').hidden = !standalone;
+    openModal('m-app', appBtn);
+  });
 
   // ================= Imprimir en PDF =================
   var BOOK_NAMES = {
@@ -2527,7 +2683,8 @@ window.COMMONS={"basil_the_great_and_gregory_nazianzen_bishops":["Bishops","Doct
   var $pr = document.getElementById('printer');
   function status(t) { document.getElementById('pr-status').textContent = t || ''; }
 
-  function openPrinter() {
+  function openPrinter(e) {
+    P.opener = e && e.currentTarget || document.getElementById('printbtn');
     P.open = true; P.n = state.n; P.mass = state.mass; P.choice = state.choice; P.hour = currentHour();
     P.kind = state.tab === 'horas' ? 'horas' : 'misa';
     $pr.hidden = false; document.body.style.overflow = 'hidden';
@@ -2539,7 +2696,7 @@ window.COMMONS={"basil_the_great_and_gregory_nazianzen_bishops":["Bishops","Doct
   }
   function closePrinter() {
     P.open = false; $pr.hidden = true; document.body.style.overflow = '';
-    document.getElementById('printbtn').focus();
+    (P.opener || document.getElementById('printbtn')).focus();
   }
   document.getElementById('printbtn').addEventListener('click', openPrinter);
   document.getElementById('pr-close').addEventListener('click', closePrinter);

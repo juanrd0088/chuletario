@@ -17,8 +17,14 @@ function assemble(headExtra) {
 }
 
 fs.mkdirSync('../out', { recursive: true });
-// 1) Versión para el artifact (el envoltorio lo añade la publicación)
-const art = assemble('');
+// 1) Página completa para el artifact "Misal diario": el mismo envoltorio mínimo que tiene la versión publicada
+//    (cabecera con charset, viewport y estilos base; la app va dentro de <body>). Se publica tal cual.
+const ART_HEAD = '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">' +
+  '<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}' +
+  'html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}' +
+  'img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>\n';
+const ART_TAIL = '\n</body></html>';
+const art = ART_HEAD + assemble('') + ART_TAIL;
 fs.writeFileSync('../out/misal-diario.html', art);
 // 2) Versión independiente para GitHub Pages
 const head = [

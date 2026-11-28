@@ -39,7 +39,7 @@ src/                    ← código fuente
 node src/build.js
 ```
 
-Escribe `index.html` en la raíz y `out/misal-diario.html` (la versión para el artifact de Claude, sin cabecera; `out/` no se sube).
+Escribe `index.html` en la raíz y `out/misal-diario.html` (la página completa del artifact de Claude, con su envoltorio mínimo y sin manifiesto ni iconos, lista para publicarla tal cual; `out/` no se sube).
 
 ### Datos (solo si hay que regenerarlos)
 
