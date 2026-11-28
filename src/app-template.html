@@ -215,6 +215,9 @@ body {
 .hours { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; margin: 1.4rem 0 0; }
 .hours .pill { display: grid; justify-items: center; padding: 0.4rem 0.3rem; border-radius: 0.6rem; line-height: 1.2; }
 .hours .pill small { margin: 0; font-size: 0.8rem; }
+.hours.h4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.35rem; }
+.hours.h4 .pill { padding-inline: 0.15rem; }
+@media (max-width: 370px) { .hours.h4 { gap: 0.3rem; } .hours.h4 .pill { font-size: 0.88rem; } .hours.h4 .pill small { font-size: 0.74rem; } }
 .note { margin: 1.1rem 0 0; font-style: italic; color: var(--ink-soft); font-size: 1rem; }
 
 /* Lecturas */
@@ -486,6 +489,7 @@ body {
   var CYCLE_TXT = { I: 'año impar (I)', II: 'año par (II)' };
   var ROM = ['', 'I', 'II', 'III', 'IV'];
   var HOURS = [
+    { id: 'oficio', name: 'Oficio de lectura', pill: 'Oficio', when: 'de lectura' },
     { id: 'laudes', name: 'Laudes', when: 'mañana' },
     { id: 'visperas', name: 'Vísperas', when: 'tarde' },
     { id: 'completas', name: 'Completas', when: 'noche' }
@@ -746,11 +750,12 @@ body {
     }
 
     var hourId = currentHour();
-    var pills = el('div', 'hours'); pills.setAttribute('role', 'group'); pills.setAttribute('aria-label', 'Hora');
+    var pills = el('div', 'hours h4'); pills.setAttribute('role', 'group'); pills.setAttribute('aria-label', 'Hora');
     HOURS.forEach(function (h) {
       var b = el('button', 'pill');
       b.type = 'button'; b.id = 'hora-' + h.id;
-      b.appendChild(document.createTextNode(h.name));
+      if (h.pill) b.setAttribute('aria-label', h.name);
+      b.appendChild(document.createTextNode(h.pill || h.name));
       b.appendChild(el('small', '', h.when));
       b.setAttribute('aria-pressed', h.id === hourId ? 'true' : 'false');
       b.addEventListener('click', function () { state.hour = h.id; state.hourAt = Date.now(); render(); });
@@ -786,7 +791,7 @@ body {
     });
     var li0 = el('li'); li0.appendChild(el('i', 'tape t' + (X.marks.length % 5)));
     var t0 = el('div'); t0.appendChild(el('b', '', 'Ordinario'));
-    t0.appendChild(el('span', '', hourId === 'completas' ? 'Cántico de Simeón y antífonas de la Virgen' : (hourId === 'laudes' ? 'Invitatorio y Benedictus' : 'Magníficat')));
+    t0.appendChild(el('span', '', X.ordinario));
     li0.appendChild(t0); ul.appendChild(li0);
     slip.appendChild(ul);
     sec.appendChild(slip);
@@ -815,13 +820,14 @@ body {
     });
     sec.appendChild(ol);
     main.appendChild(sec);
-    closingHoras();
+    closingHoras(hourId);
   }
 
-  function closingHoras() {
+  function closingHoras(hourId) {
     var f = document.getElementById('closing');
     f.textContent = '';
     f.appendChild(el('p', '', 'Instrucciones para rezar con el libro de la Liturgia de las Horas, en cuatro volúmenes o en un diurnal con Laudes, Vísperas y Completas. Siguen la Ordenación general de la Liturgia de las Horas y el calendario litúrgico de España. Los salmos llevan la numeración de tu libro.'));
+    if (hourId === 'oficio') f.appendChild(el('p', '', 'El Oficio de lectura solo está en los cuatro tomos: el diurnal no lo trae. Se puede rezar a cualquier hora del día, e incluso la noche anterior, después de las Vísperas; en ese caso, elige aquí el día siguiente. Los domingos, solemnidades y fiestas se puede prolongar como vigilia, añadiendo antes del Te Deum unos cánticos y el evangelio.'));
     f.appendChild(el('p', '', 'Los cuatro tomos: el I, Adviento y Navidad; el II, Cuaresma, Triduo pascual y Pascua; el III, Tiempo Ordinario, semanas I a XVII; y el IV, semanas XVIII a XXXIV. Cada tomo trae su propio Salterio, Completas y los santos de esas fechas. Si rezas con un diurnal de un solo volumen, no hace falta cambiar de libro.'));
     f.appendChild(el('p', '', 'Dentro de cada tomo, el Propio del tiempo va al principio; el Ordinario, el Salterio y las Completas, en el centro; y el Propio de los santos, los Comunes y el Oficio de difuntos, al final.'));
     f.appendChild(el('p', 'amen', 'Dios mío, ven en mi auxilio'));
@@ -874,8 +880,7 @@ body {
   function specHoras() {
     var d = dayOf(P.n), H = Hor.forDay(P.n, P.choice, null), X = H[P.hour];
     var hn = HOURS.find(function (h) { return h.id === P.hour; }).name;
-    var place = P.hour === 'completas' ? 'Cántico de Simeón y antífonas de la Virgen' : (P.hour === 'laudes' ? 'Invitatorio y Benedictus' : 'Magníficat');
-    var blocks = [{ t: 'marks', tomo: X.tomo, items: X.marks.concat([{ book: 'Ordinario', place: place }]) }];
+    var blocks = [{ t: 'marks', tomo: X.tomo, items: X.marks.concat([{ book: 'Ordinario', place: X.ordinario }]) }];
     if (X.rule) blocks.push({ t: 'rule', text: X.rule });
     (X.notes || []).forEach(function (t) { blocks.push({ t: 'text', style: 'note', text: t }); });
     if (X.pre) blocks.push({ t: 'text', style: 'pre', text: X.pre });
@@ -930,7 +935,7 @@ body {
     [
       { id: 'misa', name: 'Misa del día', sub: 'Lecturas de la Misa del día que elijas' },
       { id: 'custom', name: 'Celebración propia', sub: 'Tu título, subtítulo y las lecturas que quieras' },
-      { id: 'horas', name: 'Liturgia de las Horas', sub: 'Instrucciones de Laudes, Vísperas o Completas' }
+      { id: 'horas', name: 'Liturgia de las Horas', sub: 'Instrucciones del Oficio de lectura, Laudes, Vísperas o Completas' }
     ].forEach(function (k) {
       var b = el('button', 'pr-kind'); b.type = 'button'; b.id = 'pr-kind-' + k.id;
       b.setAttribute('aria-pressed', P.kind === k.id ? 'true' : 'false');
@@ -982,10 +987,11 @@ body {
     } else if (P.kind === 'horas') {
       host.appendChild(el('p', 'label', 'Día y hora'));
       dateField(host);
-      var hg = el('div', 'hours'); hg.setAttribute('role', 'group'); hg.setAttribute('aria-label', 'Hora');
+      var hg = el('div', 'hours h4'); hg.setAttribute('role', 'group'); hg.setAttribute('aria-label', 'Hora');
       HOURS.forEach(function (h) {
         var b = el('button', 'pill'); b.type = 'button'; b.id = 'pr-hora-' + h.id;
-        b.appendChild(document.createTextNode(h.name)); b.appendChild(el('small', '', h.when));
+        if (h.pill) b.setAttribute('aria-label', h.name);
+        b.appendChild(document.createTextNode(h.pill || h.name)); b.appendChild(el('small', '', h.when));
         b.setAttribute('aria-pressed', P.hour === h.id ? 'true' : 'false');
         b.addEventListener('click', function () { P.hour = h.id; renderPrinter(); });
         hg.appendChild(b);

@@ -1,5 +1,5 @@
-/* Liturgia de las Horas: instrucciones para rezar Laudes, Vísperas y Completas con el libro.
- * Sigue la Ordenación general de la Liturgia de las Horas (OGLH 133-134, 225-240, 88). */
+/* Liturgia de las Horas: instrucciones para rezar el Oficio de lectura, Laudes, Vísperas y Completas con el libro.
+ * Sigue la Ordenación general de la Liturgia de las Horas (OGLH 55-73, 133-134, 225-240, 88). */
 (function (root) {
   'use strict';
   var R = ['', 'I', 'II', 'III', 'IV'];
@@ -29,6 +29,21 @@
       V: [null, ['Sal 135 (I)', 'Sal 135 (II)', 'Cántico Ef 1, 3-10'], ['Sal 136', 'Sal 137', 'Cántico Ap 4, 11; 5, 9-10. 12'], ['Sal 138 (I)', 'Sal 138 (II)', 'Cántico Col 1, 12-20'], ['Sal 143 (I)', 'Sal 143 (II)', 'Cántico Ap 11, 17-18; 12, 10b-12a'], ['Sal 144 (I)', 'Sal 144 (II)', 'Cántico Ap 15, 3-4']]
     }
   };
+  // Oficio de lectura: tres salmos o partes de salmo por día (OGLH 62), de domingo a sábado.
+  // Los salmos 77, 104 y 105 se reservan para Adviento, Navidad, Cuaresma y Pascua (OGLH 130):
+  // en Tiempo Ordinario (tomos III y IV) esos días llevan otros salmos (OL_TO).
+  var OL = {
+    1: [['Sal 1', 'Sal 2', 'Sal 3'], ['Sal 6', 'Sal 9 A (I)', 'Sal 9 A (II)'], ['Sal 9 B (I)', 'Sal 9 B (II)', 'Sal 11'], ['Sal 17 (I)', 'Sal 17 (II)', 'Sal 17 (III)'],
+      ['Sal 17 (IV)', 'Sal 17 (V)', 'Sal 17 (VI)'], ['Sal 34 (I)', 'Sal 34 (II)', 'Sal 34 (III)'], ['Sal 104 (I)', 'Sal 104 (II)', 'Sal 104 (III)']],
+    2: [['Sal 103 (I)', 'Sal 103 (II)', 'Sal 103 (III)'], ['Sal 30 (I)', 'Sal 30 (II)', 'Sal 30 (III)'], ['Sal 36 (I)', 'Sal 36 (II)', 'Sal 36 (III)'], ['Sal 38 (I)', 'Sal 38 (II)', 'Sal 51'],
+      ['Sal 43 (I)', 'Sal 43 (II)', 'Sal 43 (III)'], ['Sal 37 (I)', 'Sal 37 (II)', 'Sal 37 (III)'], ['Sal 105 (I)', 'Sal 105 (II)', 'Sal 105 (III)']],
+    3: [['Sal 144 (I)', 'Sal 144 (II)', 'Sal 144 (III)'], ['Sal 49 (I)', 'Sal 49 (II)', 'Sal 49 (III)'], ['Sal 67 (I)', 'Sal 67 (II)', 'Sal 67 (III)'], ['Sal 88 (I)', 'Sal 88 (II)', 'Sal 88 (III)'],
+      ['Sal 88 (IV)', 'Sal 88 (V)', 'Sal 89'], ['Sal 68 (I)', 'Sal 68 (II)', 'Sal 68 (III)'], ['Sal 106 (I)', 'Sal 106 (II)', 'Sal 106 (III)']],
+    4: [['Sal 23', 'Sal 65 (I)', 'Sal 65 (II)'], ['Sal 72 (I)', 'Sal 72 (II)', 'Sal 72 (III)'], ['Sal 101 (I)', 'Sal 101 (II)', 'Sal 101 (III)'], ['Sal 102 (I)', 'Sal 102 (II)', 'Sal 102 (III)'],
+      ['Sal 43 (I)', 'Sal 43 (II)', 'Sal 43 (III)'], ['Sal 77 (I)', 'Sal 77 (II)', 'Sal 77 (III)'], ['Sal 77 (IV)', 'Sal 77 (V)', 'Sal 77 (VI)']]
+  };
+  var OL_TO = { '1-6': ['Sal 130', 'Sal 131 (I)', 'Sal 131 (II)'], '2-6': ['Sal 135 (I)', 'Sal 135 (II)', 'Sal 135 (III)'], '4-5': ['Sal 54 (I)', 'Sal 54 (II)', 'Sal 54 (III)'], '4-6': ['Sal 49 (I)', 'Sal 49 (II)', 'Sal 49 (III)'] };
+  function olPsalms(w, dow, season) { return (season === 'ordinario' && OL_TO[w + '-' + dow]) || OL[w][dow]; }
   var LENT_V2 = 'Cántico 1 Pe 2, 21-24';
   var XMAS_V2 = ['Sal 109, 1-5. 7', 'Sal 129', 'Cántico Col 1, 12-20'];
   var COMP = {
@@ -209,7 +224,7 @@
     }
     function fixBook(d, P) {
       if (d.principal.id !== 'SUMOSACERDOTE') return P;
-      ['himno', 'antifonas', 'lectura', 'responsorio', 'cantico', 'preces', 'oracion', 'invit', 'psalmsFrom'].forEach(function (k) { if (P[k]) P[k] = P[k].replace('Propio del tiempo', 'Propio'); });
+      ['himno', 'antifonas', 'lectura', 'responsorio', 'cantico', 'preces', 'oracion', 'invit', 'psalmsFrom', 'versiculo', 'lectura1', 'lectura2'].forEach(function (k) { if (P[k]) P[k] = P[k].replace('Propio del tiempo', 'Propio'); });
       P.marks.forEach(function (m) { m.book = m.book.replace('Propio del tiempo', 'Propio'); });
       return P;
     }
@@ -440,7 +455,7 @@
       var lbl = { JUEVES: 'Jueves Santo', VIERNES: 'Viernes Santo', VIGILIA: 'Sábado Santo' }[k];
       P.office = (hour === 'laudes' ? 'Laudes del ' : 'Vísperas del ') + lbl;
       setAll(P, 'Propio del tiempo');
-      P.antifonas = 'las propias (Propio del tiempo)'; P.psalmsFrom = 'los que indica el Propio del tiempo';
+      P.antifonas = 'las propias (Propio del tiempo)'; P.psalmsFrom = 'propios (Propio del tiempo)';
       P.responsorio = 'En su lugar se dice la antífona «Cristo se hizo por nosotros obediente…»';
       marksAdd(P.marks, 'Propio del tiempo', lbl);
       if (hour === 'visperas' && k === 'JUEVES') P.notes.push('Estas Vísperas solo las rezan quienes no participan en la Misa vespertina de la Cena del Señor.');
@@ -452,6 +467,148 @@
       if (!d.commemorationItems || !d.commemorationItems.length) return;
       var c = d.commemorationItems[0];
       P.commem = 'Hoy se puede hacer conmemoración de ' + c.name + ': después de la oración, omitiendo su conclusión, se añaden la antífona (propia o del común) y la oración del santo (' + PSANT(c) + ').';
+    }
+
+    // ---------- Oficio de lectura (OGLH 55-69, 235, 239, 240) ----------
+    var OLK = ['himno', 'antifonas', 'versiculo', 'lectura1', 'lectura2', 'oracion', 'invit'];
+    var L2_PAT = 'De los Santos Padres o de un escritor eclesiástico, con su responsorio.';
+    var L2_HAG = 'La propia de la celebración, con su responsorio.';
+    function oficio(d, choice) {
+      var sk = kindOf(d, choice), w = psalterWeek(d), dow = d.dow, k = d.temporal.key;
+      var P = { hour: 'oficio', marks: [], notes: [], psalterWeek: w, teDeum: false };
+      var lent = d.season === 'cuaresma' || d.season === 'semanasanta';
+      var feria = d.season === 'ordinario' ? 'Salterio' : 'Propio del tiempo';
+      switch (sk.type) {
+        case 'otfer':
+          P.office = 'Feria del Tiempo Ordinario';
+          setAll(P, 'Salterio', OLK);
+          P.lectura1 = P.lectura2 = 'Propio del tiempo';
+          P.oracion = 'Propio del tiempo, la de esta semana';
+          P.psalms = olPsalms(w, dow, d.season);
+          marksAdd(P.marks, 'Salterio', DN[dow] + ', semana ' + R[w]);
+          marksAdd(P.marks, 'Propio del tiempo', ptLabel(d));
+          break;
+        case 'otsun':
+          P.office = d.principal.name;
+          setAll(P, 'Salterio', OLK);
+          P.lectura1 = P.lectura2 = P.oracion = 'Propio del tiempo';
+          P.psalms = olPsalms(w, 0, d.season); P.teDeum = true;
+          marksAdd(P.marks, 'Salterio', 'domingo, semana ' + R[w]);
+          marksAdd(P.marks, 'Propio del tiempo', ptLabel(d));
+          break;
+        case 'strongfer': case 'dec17':
+          P.office = d.temporal.name + (d.temporal.sub ? ' · ' + d.temporal.sub : '');
+          setAll(P, 'Propio del tiempo', OLK);
+          P.antifonas = d.season === 'semanasanta' ? 'las del salterio, salvo que el Propio del tiempo traiga otras' : 'las del salterio';
+          P.psalms = olPsalms(w, dow, d.season);
+          marksAdd(P.marks, 'Salterio', DN[dow] + ', semana ' + R[w]);
+          marksAdd(P.marks, 'Propio del tiempo', ptLabel(d));
+          break;
+        case 'strongsun':
+          P.office = d.principal.name;
+          setAll(P, 'Propio del tiempo', OLK);
+          P.antifonas = 'las del salterio, salvo que el Propio del tiempo traiga otras';
+          P.psalms = olPsalms(w, 0, d.season); P.psalmsFrom = 'del salterio, domingo de la semana ' + R[w];
+          P.teDeum = !lent;
+          if (lent) P.notes.push('Los domingos de Cuaresma no se dice el Te Deum.');
+          marksAdd(P.marks, 'Propio del tiempo', ptLabel(d));
+          marksAdd(P.marks, 'Salterio', 'domingo, semana ' + R[w]);
+          break;
+        case 'tsol': case 'tfeast': case 'octnav': case 'octpas':
+          P.office = sk.type === 'octnav' ? d.temporal.name + ' · ' + d.temporal.sub : sk.type === 'octpas' ? d.temporal.name : d.principal.name;
+          setAll(P, 'Propio del tiempo', OLK);
+          P.antifonas = 'las propias (Propio del tiempo)'; P.psalmsFrom = 'propios (Propio del tiempo)';
+          P.teDeum = true;
+          marksAdd(P.marks, 'Propio del tiempo', ptLabel(d));
+          if (k === 'PAS1-0') { P.vigil = true; P.notes.push('La Vigilia pascual hace las veces del Oficio de lectura: si participaste en ella, hoy no se reza.'); }
+          if (k === 'NAV') P.notes.push('Conviene celebrarlo como vigilia solemne la noche del 24, antes de la Misa. Quienes participan en esa vigilia no rezan las Completas.');
+          break;
+        case 'triduo': {
+          var lbl = { JUEVES: 'Jueves Santo', VIERNES: 'Viernes Santo', VIGILIA: 'Sábado Santo' }[k];
+          P.office = 'Oficio de lectura del ' + lbl; P.psalterWeek = 2; P.lent = true;
+          setAll(P, 'Propio del tiempo', OLK);
+          P.antifonas = 'las propias (Propio del tiempo)'; P.psalmsFrom = 'propios (Propio del tiempo)';
+          marksAdd(P.marks, 'Propio del tiempo', lbl);
+          if (k !== 'JUEVES') P.notes.push('Se recomienda celebrarlo en común, con el pueblo, por la mañana y antes de las Laudes.');
+          break;
+        }
+        case 'ssol': case 'sfeast': {
+          P.office = sk.saint.name;
+          var com = saintPlan(P, sk, d, 'Oficio de lectura', w, 'feast');
+          P.antifonas = com ? 'propias o del común' : 'las propias';
+          P.psalmsFrom = com ? 'propios o, si no los tiene, del común' : 'propios';
+          P.versiculo = P.lectura1 = P.himno;
+          P.lectura2 = PSANT(sk.saint);
+          P.l2text = L2_HAG; P.teDeum = true;
+          break;
+        }
+        case 'mem': {
+          var p = sk.saint;
+          P.office = (sk.optional ? 'Memoria libre ' : 'Memoria ') + deDel(p.name);
+          var cm = saintPlan(P, sk, d, 'Oficio de lectura', w, 'mem');
+          marksAdd(P.marks, 'Propio del tiempo', ptLabel(d));
+          P.psalms = olPsalms(w, dow, d.season);
+          P.versiculo = feria === 'Salterio' ? 'Salterio' : 'Propio del tiempo';
+          P.lectura1 = 'Propio del tiempo, la de la feria';
+          P.lectura2 = PSANT(p);
+          P.l2text = 'La propia de la memoria, con su responsorio. Si no la tiene, se lee la del día (Propio del tiempo).';
+          P.rule = 'Salmos, versículo y primera lectura, de la feria. La segunda lectura es la propia de la memoria, si la tiene; si no, la del día. Himno y oración, del ' + PSANT(p) +
+            (cm ? '; si no hay himno propio, del ' + cm + ', o de la feria.' : '.');
+          break;
+        }
+        case 'bvmsat':
+          P.office = 'Santa María en sábado (memoria libre)';
+          setAll(P, 'Común de santa María Virgen', OLK);
+          P.antifonas = 'las del salterio'; P.versiculo = 'Salterio';
+          P.lectura1 = 'Propio del tiempo, la de la feria';
+          P.l2text = 'La que trae el común, con su responsorio.';
+          P.psalms = olPsalms(w, 6, d.season);
+          marksAdd(P.marks, 'Salterio', 'sábado, semana ' + R[w]);
+          marksAdd(P.marks, 'Común de santa María Virgen', 'Oficio de lectura');
+          marksAdd(P.marks, 'Propio del tiempo', ptLabel(d));
+          break;
+        case 'difuntos':
+          P.office = 'Conmemoración de todos los fieles difuntos';
+          setAll(P, 'Oficio de difuntos', OLK);
+          P.antifonas = 'las del Oficio de difuntos'; P.psalmsFrom = 'del Oficio de difuntos (Oficio de lectura)';
+          P.oracion = 'Propio de los santos (2 de noviembre)';
+          marksAdd(P.marks, 'Oficio de difuntos', 'Oficio de lectura');
+          marksAdd(P.marks, 'Propio de los santos', '2 de noviembre');
+          break;
+      }
+      if (d.commemorationItems && d.commemorationItems.length) {
+        var c = d.commemorationItems[0];
+        P.commem = 'Hoy se puede hacer conmemoración de ' + c.name + ': después de la segunda lectura y su responsorio se añade la lectura hagiográfica del santo, con su responsorio, del ' + PSANT(c) + ', y se concluye con la oración del santo.';
+      }
+      return finishOficio(d, seasonNotes(d, P));
+    }
+
+    function finishOficio(d, P) {
+      fixBook(d, P);
+      var lent = P.lent || d.season === 'cuaresma' || d.season === 'semanasanta';
+      var steps = [], pre = null;
+      var teDeum = { part: 'Te Deum', text: '«A ti, oh Dios, te alabamos», en el Ordinario. La última parte, desde «Salva a tu pueblo», se puede omitir.' };
+      if (P.vigil) {
+        steps.push({ part: 'Lecturas de la Vigilia', text: 'Si no participaste en la Vigilia pascual, lee al menos cuatro de sus lecturas, con sus cantos y oraciones: mejor las del Éxodo, Ezequiel y la carta a los Romanos, y el evangelio. Las citas están en las lecturas de la Misa del Sábado Santo (Vigilia pascual).' });
+        steps.push(teDeum);
+        steps.push({ part: 'Oración', src: P.oracion, text: 'La del día.' });
+      } else {
+        steps.push({ part: 'Invocación', text: '«Dios mío, ven en mi auxilio. — Señor, date prisa en socorrerme.» Gloria al Padre' + (lent ? '. En Cuaresma no se dice aleluya.' : ' y aleluya.') });
+        steps.push({ part: 'Himno', src: P.himno, text: P.himno === 'Salterio' ? 'Trae dos: uno para rezarlo de noche o de madrugada y otro para el día; elige según la hora.' : null });
+        var salm = { part: 'Salmodia', refs: P.psalms || null };
+        salm.text = (P.psalmsFrom ? 'Salmos ' + P.psalmsFrom + '. ' : '') + 'Antífonas: ' + antTxt(P.antifonas) + '. Cada salmo empieza y termina con su antífona, y acaba con el Gloria al Padre.' + (P.easter ? ' En tiempo pascual las antífonas llevan aleluya.' : '');
+        steps.push(salm);
+        steps.push({ part: 'Versículo', src: P.versiculo, text: 'El que sigue a los salmos, antes de las lecturas.' });
+        steps.push({ part: 'Primera lectura', src: P.lectura1, text: 'La lectura bíblica, con su responsorio.' });
+        steps.push({ part: 'Segunda lectura', src: P.lectura2, text: P.l2text || L2_PAT });
+        if (P.commem) steps.push({ part: 'Conmemoración', text: P.commem, optional: true });
+        if (P.teDeum) steps.push(teDeum);
+        steps.push({ part: 'Oración', src: P.oracion, text: 'Se introduce con «Oremos».' });
+        steps.push({ part: 'Conclusión', text: 'Al menos cuando se reza en común: «Bendigamos al Señor. — Demos gracias a Dios.»' });
+        pre = 'Si es tu primera oración del día, empieza con el Invitatorio (en el Ordinario): «Señor, ábreme los labios. — Y mi boca proclamará tu alabanza», y el salmo 94 con su antífona (' + lcFirst(P.invit || P.himno) + '). Después pasa directamente al himno.';
+      }
+      return { hour: 'oficio', office: P.office, psalterWeek: P.psalterWeek, tomo: tomoInfo(tomoOf(d)), marks: P.marks, notes: P.notes, rule: P.rule || null, steps: steps, pre: pre, first: false,
+        ordinario: P.vigil ? 'Te Deum' : 'Invitatorio' + (P.teDeum ? ' y Te Deum' : '') };
     }
 
     // ---------- Completas ----------
@@ -485,7 +642,7 @@
         { part: 'Antífona de la Virgen', text: easter ? '«Reina del cielo, alégrate, aleluya».' : 'La Salve u otra de las antífonas marianas del libro.' }
       ];
       return {
-        hour: 'completas', office: 'Completas ' + c.title, notes: notes, steps: steps, tomo: tomoInfo(tc),
+        hour: 'completas', office: 'Completas ' + c.title, notes: notes, steps: steps, tomo: tomoInfo(tc), ordinario: 'Cántico de Simeón y antífonas de la Virgen',
         marks: [{ book: 'Completas', place: c.title.replace(/^del /, '') }]
       };
     }
@@ -514,8 +671,9 @@
       if (P.commem) steps.push({ part: 'Conmemoración', text: P.commem, optional: true });
       steps.push({ part: 'Conclusión', text: 'Si no preside un sacerdote o diácono: «El Señor nos bendiga, nos guarde de todo mal y nos lleve a la vida eterna. — Amén.»' });
       var pre = null;
-      if (P.hour === 'laudes') pre = 'Si es tu primera oración del día, empieza con el Invitatorio (en el Ordinario): «Señor, ábreme los labios. — Y mi boca proclamará tu alabanza», y el salmo 94 con su antífona (' + lcFirst(P.invit || P.himno) + '). Después pasa directamente al himno.';
-      return { hour: P.hour, office: P.office, psalterWeek: P.psalterWeek, tomo: tomoInfo(tomoOf(d)), marks: P.marks, notes: P.notes, rule: P.rule || null, steps: steps, pre: pre, first: !!P.first };
+      if (P.hour === 'laudes') pre = 'Si es tu primera oración del día (si no has rezado antes el Oficio de lectura), empieza con el Invitatorio (en el Ordinario): «Señor, ábreme los labios. — Y mi boca proclamará tu alabanza», y el salmo 94 con su antífona (' + lcFirst(P.invit || P.himno) + '). Después pasa directamente al himno.';
+      return { hour: P.hour, office: P.office, psalterWeek: P.psalterWeek, tomo: tomoInfo(tomoOf(d)), marks: P.marks, notes: P.notes, rule: P.rule || null, steps: steps, pre: pre, first: !!P.first,
+        ordinario: P.hour === 'laudes' ? 'Invitatorio y Benedictus' : 'Magníficat' };
     }
     function lcFirst(t) { return /^(Propio|Salterio|Común|Oficio)/.test(t) ? t : t; }
 
@@ -536,13 +694,13 @@
     return {
       forDay: function (n, choice, nowHour) {
         var d = dayOf(n);
-        return { psalterWeek: psalterWeek(d), tomo: tomoInfo(tomoOf(d)), options: options(d), laudes: laudes(d, choice), visperas: visperas(n, choice), completas: completas(n, choice, nowHour) };
+        return { psalterWeek: psalterWeek(d), tomo: tomoInfo(tomoOf(d)), options: options(d), oficio: oficio(d, choice), laudes: laudes(d, choice), visperas: visperas(n, choice), completas: completas(n, choice, nowHour) };
       },
       psalterWeek: function (n) { return psalterWeek(dayOf(n)); },
       tomo: function (n) { return tomoInfo(tomoOf(dayOf(n))); }
     };
   }
 
-  var api = { create: create, PS: PS, TOMOS: TOMOS };
+  var api = { create: create, PS: PS, OL: OL, OL_TO: OL_TO, TOMOS: TOMOS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Horas = api;
 })(this);
